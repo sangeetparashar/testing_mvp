@@ -1,0 +1,1 @@
+export function sendEmail(..._args: any[]): Promise<void> { return Promise.resolve(); } 

@@ -1,0 +1,127 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trade-service
+  namespace: momento
+  labels:
+    app: trade-service
+    tier: backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: trade-service
+  template:
+    metadata:
+      labels:
+        app: trade-service
+    spec:
+      containers:
+      - name: trade-service
+        image: momento/trade-service:latest
+        ports:
+        - containerPort: 3003
+        env:
+        - name: NODE_ENV
+          value: "production"
+        - name: PORT
+          value: "3003"
+        - name: SOLANA_RPC_URL
+          value: "https://api.mainnet-beta.solana.com"
+        - name: SOLANA_PROGRAM_ID
+          valueFrom:
+            secretKeyRef:
+              name: momento-secrets
+              key: solana-program-id
+        - name: JUPITER_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: momento-secrets
+              key: jupiter-api-key
+        - name: CIRCLE_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: momento-secrets
+              key: circle-api-key
+        - name: CIRCLE_WEBHOOK_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: momento-secrets
+              key: circle-webhook-secret
+        - name: DB_HOST
+          value: "momento-db.cluster-xyz.us-east-1.rds.amazonaws.com"
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_NAME
+          value: "momento_prod"
+        - name: DB_USERNAME
+          value: "momento_admin"
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: momento-secrets
+              key: db-password
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3003
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3003
+          initialDelaySeconds: 5
+          periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: trade-service
+  namespace: momento
+spec:
+  selector:
+    app: trade-service
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 3003
+  type: ClusterIP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: trade-ingress
+  namespace: momento
+  annotations:
+    kubernetes.io/ingress.class: "alb"
+    alb.ingress.kubernetes.io/scheme: "internet-facing"
+    alb.ingress.kubernetes.io/target-type: "ip"
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/certificate-arn: "arn:aws:acm:us-east-1:ACCOUNT:certificate/..."
+spec:
+  rules:
+  - host: api.momento.com
+    http:
+      paths:
+      - path: /api/v1/trade
+        pathType: Prefix
+        backend:
+          service:
+            name: trade-service
+            port:
+              number: 80
+      - path: /health
+        pathType: Exact
+        backend:
+          service:
+            name: trade-service
+            port:
+              number: 80 

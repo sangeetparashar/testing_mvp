@@ -1,0 +1,18 @@
+{
+  "name": "momento-db-init",
+  "version": "1.0.0",
+  "description": "Momento MVP Database Initialization for AWS CloudShell",
+  "main": "init-databases.js",
+  "scripts": {
+    "init": "node init-databases.js",
+    "test": "node test-connections.js"
+  },
+  "dependencies": {
+    "pg": "^8.16.3",
+    "mongodb": "^5.9.2"
+  },
+  "keywords": ["momento", "database", "postgresql", "mongodb", "aws"],
+  "author": "Momento MVP Team",
+  "license": "ISC"
+}
+

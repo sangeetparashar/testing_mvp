@@ -1,0 +1,47 @@
+{
+  "name": "momento-services",
+  "version": "1.0.0",
+  "description": "Momento App Backend Services",
+  "private": true,
+  "workspaces": [
+    "auth-service",
+    "kyc-service",
+    "wallet-service",
+    "token-service",
+    "presale-service",
+    "trade-service",
+    "social-service",
+    "analytics-service"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:auth\" \"npm run dev:kyc\" \"npm run dev:wallet\" \"npm run dev:token\" \"npm run dev:presale\" \"npm run dev:trade\" \"npm run dev:social\" \"npm run dev:analytics\"",
+    "dev:auth": "cd auth-service && npm run dev",
+    "dev:kyc": "cd kyc-service && npm run dev",
+    "dev:wallet": "cd wallet-service && npm run dev",
+    "dev:token": "cd token-service && npm run dev",
+    "dev:presale": "cd presale-service && npm run dev",
+    "dev:trade": "cd trade-service && npm run dev",
+    "dev:social": "cd social-service && npm run dev",
+    "dev:analytics": "cd analytics-service && npm run dev",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces",
+    "lint": "npm run lint --workspaces",
+    "docker:build": "docker build -t momento-services .",
+    "docker:push": "docker push momento-services",
+    "deploy:dev": "helm upgrade --install momento-services ./helm --namespace dev",
+    "deploy:prod": "helm upgrade --install momento-services ./helm --namespace prod"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "concurrently": "^8.0.0",
+    "eslint": "^8.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+} 

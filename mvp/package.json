@@ -1,0 +1,31 @@
+{
+  "name": "mvp",
+  "version": "1.0.0",
+  "description": "A production-grade iOS and Android Web3 trading platform where creators mint SPL tokens and fans trade them on Solana. Built with React Native, Node.js microservices, Rust smart contracts, and AWS infrastructure.",
+  "main": "initialize-databases.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/momento-network/mvp.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/momento-network/mvp/issues"
+  },
+  "homepage": "https://github.com/momento-network/mvp#readme",
+  "dependencies": {
+    "mongodb": "^6.18.0",
+    "pg": "^8.16.3",
+    "axios": "^1.6.0",
+    "dotenv": "^16.3.1",
+    "@solana/web3.js": "^1.87.0"
+  }
+}

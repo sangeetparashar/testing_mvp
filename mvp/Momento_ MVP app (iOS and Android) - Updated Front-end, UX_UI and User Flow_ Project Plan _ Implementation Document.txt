@@ -1,0 +1,641 @@
+﻿Momento: MVP app (iOS and Android) - Updated Front-end, UX/UI and User Flow: Project Plan / Implementation Document
+
+
+UI/UX & High Level Front-end Implementation Requirements
+Hero & Homepage
+  
+
+
+
+  
+
+
+
+Frontend Dev Brief – Hero & Homepage (Developer Optimized)
+1. Hero / Launch Screen
+
+Purpose:
+This is the first screen shown when the app is launched or when a user logs out.
+
+Layout & Structure:
+- Background: Solid #1B1B1B
+- Logo: “MOMENTO” in Gruppo – Regular, ALL CAPS, white (#FFFFFF), centered
+- Tagline: “THE STOCK MARKET FOR CULTURE” in Proxima Nova – Light, ALL CAPS, white, below logo with vertical padding
+- Primary CTA: SIGN UP button
+ - Style: Proxima Nova – Regular, ALL CAPS, white text with 1px solid white border, rounded corners, centered alignment
+ - Include button depression animation (scale 0.96)
+- Secondary CTA: “OR LOGIN” text
+ - Below SIGN UP with appropriate spacing, same font and styling as above
+- No status bar (signal/battery) elements needed
+
+Functionality:
+- SIGN UP button → Navigate to Sign Up screen
+- OR LOGIN text → Navigate to Login screen
+
+Dev Notes:
+- Screen is minimal and should load instantly to reflect brand tone
+- All buttons and text should follow spacing and tap targets for mobile UI best practices
+- Gruppo and Proxima Nova fonts must be properly loaded in the font stack
+2. Homepage / Feed
+
+Purpose:
+This is the main landing page once a user logs in, displaying token activity, creator content, and market-style navigation.
+
+Layout & Sections:
+1. Ticker Bars (Top of Screen)
+ - Labels: “TRENDING” and “CREATORS TO WATCH”
+ - Scroll behavior: Left-to-right animation loop (auto-scroll)
+ - Data pulled from Market Page API filters
+ - Text color reflects token direction (Green: #00FF3B, Red: #FF2E2E)
+ - Reusable component: <TickerBar type="trending" />
+
+2. Creator Feed (Horizontal Scroll)
+ - Pulls posts from creators the user has tokens in
+ - Each post inside a square (#000000) with top caption, center media, bottom metadata:
+   - Creator handle (Proxima Nova – Bold)
+   - Token direction dot (Green/Red)
+   - Post date/time (Proxima Nova – Light @ 50% opacity)
+ - Responsive: Media should scale inside square using cover or contain
+ - Scroll horizontally (swipe)
+ - Component structure: <CreatorPost />
+
+3. Stories (Carousel Scroll)
+ - Instagram-style behavior with center item enlarged (scale ~1.5x)
+ - Scroll adjusts scale of centered item
+ - Each includes:
+   - Creator avatar or story image
+   - Handle (Bold)
+   - Token 24H change % (Green/Red, Doto, ALL CAPS)
+ - Component structure: <CreatorStory /> with scaleOnCenter logic
+
+4. Menu Bar (Bottom)
+ - Fixed on screen (unless keyboard open)
+ - Icons (left to right): House, Globe, Arrows, Dollar
+ - Styling per global brand spec (background #000000, icons white)
+
+Dev Notes:
+- Ticker bar should loop and update every N seconds (backend configurable)
+- All scrolls should have momentum with snapping behavior for center story
+- Ensure correct state is reflected when user taps on a post or story (navigate or modal)
+- Feed and story content from `/user/feed`, `/user/stories` endpoints
+- Modularize story/post/ticker into isolated, testable components
+- Ensure horizontal scrolling doesn’t interfere with native vertical scrolling or gesture navigation
+
+
+
+
+Account Page
+  
+
+Frontend Dev Brief – Account Page
+Page Name:
+User Account Page (Accessed via Home Icon in Bottom Menu)
+Purpose:
+This screen displays a user's investment profile, performance metrics, and portfolio breakdown. It is scrollable and split into multiple sections.
+Design & Layout:
+
+1. User Identity & Action Buttons (Top Section)
+  - Background: Gradient Header (Linear #000000 to #444343)
+  - Display user's name in Proxima Nova - Bold, ALL CAPS, white (#FFFFFF)
+  - Three buttons: BUY, SELL, SWAP
+    - Style: Rounded rectangle, Proxima Nova - Regular, ALL CAPS
+    - Color: White text with 1px white border, drop shadow (x2, y2), black background (#1B1B1B)
+    - Each button has a depression animation on tap (classic 'clicked' visual)
+
+2. Portfolio Stats (Static Buttons, Not Interactive)
+  - Two rectangular stat boxes:
+    - Left: “24H CHANGE” (e.g., +0.9%) — reflects total portfolio value change in 24 hours
+    - Right: “EARNINGS TO DATE” — total gains from token holdings & trades
+    - Style: Faux-buttons styled to look interactive but are static
+    - Text color: #00FF3B, Background: dark with subtle inner shadow for button-like appearance
+
+3. Portfolio Performance Graph (Line Chart)
+  - Title: “PORTFOLIO PERFORMANCE” (All caps, white)
+  - Line graph with:
+    - X & Y axes: #DFDDD @ 60% opacity
+    - Horizontal lines: #DFDDD @ 4% opacity
+    - Line: #0BC937 @ 80% opacity with drop shadow (y=10, blur=31)
+  - Timeframe toggle below the graph (24H, 7D, 1M, 3M, 1Y):
+    - Horizontal pill toggle bar with selected state highlighted
+    - Tapping changes graph data and highlights selected timeframe
+
+4. Holdings Overview (Scrolls into view)
+  - Section Header: “YOUR HOLDINGS”
+  - Donut chart shows proportional token ownership by %
+    - Token label (e.g., SEAM, NAAN) appears beside each segment with corresponding %
+    - Color coding:
+      - Green = token up (#00FF3B)
+      - Red = token down (#FF2E2E)
+    - Chart reflects entire portfolio split (adds up to 100%)
+
+5. Portfolio Table (Under Pie Chart)
+  - Columns: TOKEN | 24HR | MARKET CAP | ACTIONS
+  - Font: Proxima Nova for all columns
+  - Token name: Doto font, ALL CAPS
+  - Price movement: Green (#00FF3B) if up, Red (#FF2E2E) if down
+  - Actions: “BUY” and “SELL” buttons next to each token
+  - Row behavior: Clicking on a token row navigates to the creator’s token page
+  - Token icon on the left with a ring border (green/red) indicating 24hr direction
+  - Table rows continue to scroll to show full token list
+
+6. Persistent Menu Bar (Bottom)
+  - Home (active), Globe (Explore), Arrows (Swap), Dollar (Markets)
+  - Follows global styling guidelines (icon order, color: #000000)
+Dev Notes:
+
+- Buttons must have visual click feedback (depression animation)
+- Graph and donut chart must pull from backend portfolio data (defined in API spec)
+- Timeframe toggle dynamically updates graph data based on time interval selected
+- Donut chart and table should stay in sync with portfolio allocation and values
+- Scroll behavior should feel natural as user moves from top (name/actions) to bottom (token table)
+- Each token row should be tappable and route to the relevant token detail page
+- Ring color around token image reflects the same green/red logic used in text
+
+
+Explore Page
+  
+
+Frontend Dev Brief – Explore Page (Developer Optimized)
+Page Name:
+Explore Page – Accessible from the Globe icon in the menu. Serves as the discovery feed for new and trending creator content.
+1. Header Section
+
+- Layout: Top bar includes a back arrow (navigates to Homepage), a search icon (to activate text input), and category filters (TRENDING, TOP, NEW).
+- Background color: #1B1B1B.
+- Search Icon: Tapping the magnifying glass opens an input field with focus and keyboard popup.
+- Filter Buttons: Each filter updates the grid below with content matching the selected category via API call (e.g., /explore?filter=trending).
+- Active filter should be visually highlighted (background or text glow).
+2. Content Grid
+
+- Grid Layout: 3-column responsive grid with relatively wide spacing between tiles. Each tile is either an image or video.
+- Video Indicators:
+ - Play icon appears in top-right corner.
+ - Use a small white triangle icon with ~70% opacity.
+- Growth Indicators:
+ - If a creator's token is rapidly growing, a green dollar circle icon appears in top-left (#00FF3B, solid fill, white $).
+- Tile Click Behavior:
+ - Tapping a tile transitions to a detail view of that post (described in next section).
+- Infinite Scroll:
+ - Grid fetches more posts as the user scrolls using standard endless scroll logic (`onEndReached` if in React Native).
+- Component structure: <ContentTile type="image|video" creatorGrowth={true|false} />
+3. Post Detail View (on Tile Click)
+
+- Content Preview:
+ - Image or video shown in full width within a responsive container.
+- Caption: Shown above the content, text wraps to multiple lines if needed.
+- Buy CTA:
+ - “BUY NOW” pill-shaped button floats top-right of content (not fixed).
+ - Button styled white text, black background, border radius 24px.
+ - Optional: Add drop shadow or glow on hover.
+- Creator Handle:
+ - Bottom-left corner of content, Proxima Nova – Bold, white text.
+ - Green dot if token is up in 24H, red if down.
+- Date and Time:
+ - Bottom-right corner in Proxima Nova – Light @ 50% opacity.
+- Bottom Banner Section:
+ - Optional additional caption or campaign context.
+ - Second BUY NOW button styled same as above.
+ - Star icon (bookmark or favorite) beside it.
+- All components should animate in with slight fade or scale for polish.
+4. Menu Bar
+
+- Fixed to the bottom of screen.
+- Icons: House (Account), Globe (Explore - active), Arrows (Swap), Dollar Sign (Markets).
+- Active icon should be highlighted (e.g., #00FF3B tint or fill).
+Developer Notes
+
+- Header should allow for horizontal scroll if additional filters are added.
+- Use modular components (SearchBar, FilterPill, ContentTile, PostModal).
+- Support lazy image/video loading and low-resolution preview for performance.
+- Ensure search and filter state is preserved when navigating back from post detail view.
+- Search bar should debounce input and update via `/search?q=` endpoint.
+- Post detail view may either be modal or full-page depending on routing pattern.
+
+
+Feed Page
+  
+
+Frontend Dev Brief – Post Feed (Explore → Full Scroll View)
+Page Name:
+Post Feed – Reached by tapping on any content tile from the Explore page grid. Functions as a full-screen vertical scroll feed of recent posts.
+1. Header Section
+
+- Same design and behavior as the Explore page header.
+- Includes:
+ - Back arrow in top-left corner (returns user to Explore Grid view, not Homepage).
+ - Search icon in top-right corner activates text input.
+- Filter chips (“TRENDING”, “TOP”, “NEW”) optional on this screen — if included, they should act as filtering options for the current feed.
+2. Post Feed Layout
+
+- Feed structure is vertically scrollable (like Instagram or TikTok feed).
+- Each post is displayed using the same layout and design as on the Homepage.
+ - Elements include:
+   - Caption (top, multiline)
+   - Image or video (centered, responsive, fills width)
+   - “BUY NOW” button (top-right overlay on content, styled pill)
+   - Star icon for favorite (top-left overlay on content)
+   - Creator handle (bottom-left), token dot (green/red), and timestamp (bottom-right)
+- Scroll Behavior:
+ - Endless scroll using `onEndReached` or equivalent callback for additional post data.
+ - Posts are sorted from most recent to oldest.
+- Component: Reuse <CreatorPost /> from homepage feed, extended with favorites and CTA behavior.
+3. Favorite & Buy Interactions
+
+- Favorite Star Icon:
+ - Top-left of content media
+ - Tapping toggles state (filled or outlined)
+ - Adds/removes post from user's saved content list
+- BUY NOW Button:
+ - Top-right of content media, styled with white text and rounded background
+ - Tapping initiates buy flow for that creator’s token
+ - Consider opening modal or redirecting to Swap page with creator pre-selected
+4. Menu Bar
+
+- Persistent at bottom of screen.
+- Globe icon (Explore) remains active.
+- All styling and layout per global spec.
+Developer Notes
+
+- Feed data sourced via `/explore/feed` or `/posts/all` endpoint.
+- Reuse homepage post component for consistent experience.
+- Favorite state can be stored in user profile or local cache for performance.
+- Star and Buy actions should be animated subtly (scale/tint).
+- Ensure touch areas around icons meet accessibility/tap targets.
+- Video content should auto-pause when scrolled out of view.
+- Consider lazy load and caching strategies to optimize scroll performance.
+
+
+Stories
+  
+
+  
+
+
+
+
+
+Stories Page Brief (Frontend for Cursor)
+This document outlines the front-end implementation requirements for the Stories Page of the Momento app, developed specifically for Cursor. This screen mimics Instagram-style story viewing, while integrating unique token-related UI elements.
+Figma Reference
+Figma Link: https://www.figma.com/design/dJ3cTKgz1VIbkUKLdDirLu/Middle-Men-Misc?node-id=4733-5714&m=dev&t=JJucRwmO7EevScoA-1
+Layout & UI Elements
+- Full-screen video story playback.
+- Top left: Back icon; under it, the creator’s username with a red or green dot to indicate 24hr token performance.
+- Top right:
+  • Star icon to favorite the creator.
+  • 'BUY NOW' button that opens a pre-populated swap component (token is pre-selected).
+- Left side vertical story progress bar indicating multiple clips per story.
+- Bottom (above menu): horizontally scrollable story preview bar with the active one enlarged at the center.
+- Bottom navigation menu: standard persistent menu (Home, Explore, Swap, Market).
+Functionality & Behavior
+- Tapping right side of the screen advances to the next story clip or creator’s story.
+- Tapping left rewinds the current or previous story.
+- Swiping left exits the story viewer and returns to previous screen (context-sensitive).
+- The BUY NOW action launches a modal using the swap component from design, with only the creator’s token selectable.
+Styling Specifications
+- Dot colors: #00FF3B (up), #FF2E2E (down).
+- Favorite icon: outlined star (toggles filled on tap).
+- BUY NOW button: outlined style with button shadow and rounded corners.
+- Menu bar background: #000000 with white icons.
+Development Considerations
+- Reuse existing story scroll components from homepage.
+- Ensure gesture controls (tap left/right, swipe left) are responsive and match mobile interaction standards.
+- Keep story transition animations smooth and pre-load story clips for performance.
+- Trigger swap modal dynamically with token metadata tied to viewed creator.
+
+
+
+
+
+
+Portfolio Page
+  
+
+  
+
+
+
+Frontend Development Brief – Creator Profile Page
+This document outlines the frontend requirements for the Creator Profile Page of the Momento app.
+It is optimized for implementation by Cursor and integrates the provided Figma design, UI/UX behavior, and technical components.
+Figma link: https://www.figma.com/design/dJ3cTKgz1VIbkUKLdDirLu/Middle-Men-Misc?node-id=4735-5761&m=dev&t=JJucRwmO7EevScoA-1
+Page Overview:
+This is the Creator Profile Page, which allows users to view a creator's content, token performance, and social links.
+The layout is split into two main vertical sections with a fixed menu bar at the bottom.
+Top Section:
+
+- Toggle Bar (Top Navigation):
+ • Positioned at the top: "PROFILE", "POSTS", "TOKEN".
+ • Active tab indicated with a filled circle.
+ • Tab change should load relevant content dynamically.
+
+- Profile Image:
+ • Creator’s profile picture fills the top half of the screen.
+ • Responsive: scales with screen size.
+
+- Social Links:
+ • Located on the right side of the profile image.
+ • Displayed as icon buttons (Instagram, TikTok, etc.).
+ • On tap, open respective social media links in webview or external browser.
+Middle Section:
+
+- Creator Stories:
+ • Horizontally scrollable story thumbnails (7-day limit).
+ • Current active story styled as larger circle.
+
+- Creator Info Block:
+ • Username (bold) + status dot (green if token up, red if down).
+ • "BUY" button (brings up Swap component pre-loaded with this creator’s token).
+ • Token Name in all caps with $ prefix (e.g., $DEEL).
+ • Creator bio appears below username.
+
+- Token Summary:
+ • Token Price (e.g., $0.004), 24hr % change, and token status (e.g., "NEWLY LAUNCHED").
+ • Values shown in green or red depending on up/down status.
+Bottom Section:
+
+- Creator Content Grid:
+ • Scrollable vertical grid of images and videos.
+ • Video tiles have play icon overlay.
+
+- Menu Bar:
+ • Fixed to the bottom with standard icons (Home, Explore, Swap, Market).
+ • Navigation logic as specified in global style guide.
+Component References:
+
+- Swap Popup:
+ • Triggered by tapping “BUY” button.
+ • Pre-load with only the selected creator’s token (no dropdown).
+
+
+
+
+Posts Page
+  
+
+
+
+Frontend Development Brief – Creator Posts Section (Momento App)
+Overview
+This document outlines the frontend development specifications for the 'Posts' section within the Creator Profile Page of the Momento app. The goal is to accurately reflect the design and interaction defined in the provided Figma reference, ensuring a seamless and responsive user experience.
+Navigation & Toggle Bar
+- At the top of the screen is a toggle bar with three options: 'Profile', 'Posts', and 'Token'.
+- The active section is indicated by a filled circle underneath the active label.
+- When the user taps on 'Posts', the UI transitions to this posts feed layout.
+- The toggle bar should persist as a sticky header for quick section switching.
+Posts Feed Layout & Behavior
+- Each post is displayed in a black container (#000000) that stretches edge-to-edge (full screen width).
+- The text caption for the post appears above the media asset (image or video, if present).
+- The media should be fully responsive in height, adapting to image/video size, and maintain the full width of the screen.
+- Beneath the media is the creator’s handle (Proxima Nova - Bold, #FFFFFF) aligned left, and the time/date aligned right (Proxima Nova - Light, 60% opacity).
+- The dot next to the handle should indicate the token’s 24hr status (green: #00FF3B if up, red: #FF2E2E if down).
+- Posts are stacked vertically and scrollable downwards in infinite scroll or paginated list depending on backend preference.
+Scroll & Responsiveness
+- This screen should support infinite vertical scrolling of posts.
+- Each post container resizes vertically depending on content length and media dimensions.
+- Edge spacing is minimal; the black background for each post should touch screen edges with no margin.
+Bottom Navigation Bar
+- The persistent menu bar is displayed at the bottom of the screen and matches the global navigation design for the Momento app.
+- Icons: Home, Explore, Swap, Markets (left to right).
+- Background color: #000000. All icons are tappable and direct to the corresponding section.
+Figma Reference
+Figma Link: https://www.figma.com/design/dJ3cTKgz1VIbkUKLdDirLu/Middle-Men-Misc?node-id=4736-5715&m=dev&t=JJucRwmO7EevScoA-1
+
+
+Token Tab
+  
+
+  
+
+
+
+Creator Profile Page – Token Section (Frontend Development Brief for Cursor)
+Figma Reference: https://www.figma.com/design/dJ3cTKgz1VIbkUKLdDirLu/Middle-Men-Misc?node-id=4738-5867&m=dev&t=JJucRwmO7EevScoA-1
+UI Layout & Structure
+This screen is the 'Token' tab within a creator's profile. The toggle bar at the top allows navigation between 'Profile', 'Posts', and 'Token'. A circle indicator highlights the active tab ('Token' in this view).
+Below the navigation is the creator's token name (e.g., 'DEEL'), displayed in bold uppercase (Proxima Nova - Bold), followed by the token status text (e.g., 'NEWLY LAUNCHED') in all caps, Proxima Nova - Regular.
+Underneath are three horizontally-aligned buttons: BUY, SELL, and SWAP. Each button uses a drop-shadow (2px x/y) and must respond visually with a depression animation on click. These buttons trigger the respective token action modal (see attached BUY/SELL/SWAP component design).
+Data Metrics Display
+Three main token metrics are shown in a horizontal layout:
+• Price
+• 24H Change
+• Market Cap
+Each value is displayed in green (#00FF3B) for a gain or red (#FF2E2E) for a loss. These figures are styled in a digital ticker font and shown inside 3D inset-styled dark boxes.
+Token Performance Graph
+The graph section shows performance across selected time intervals. X and Y axis should use color #DFDDD @ 60% opacity. The horizontal grid lines are #DFDDD @ 4% opacity. The performance line should be #0BC937 @ 80% opacity with a drop shadow (y=10, blur=31).
+The horizontal timeline filter below the graph includes options: 24H, 7D, 1M, 3M, 1Y. Selected filter should have a visual indicator (highlighted circle background or underline). Changing filter dynamically updates the graph data.
+Interaction & Component Behavior
+• Each of the BUY / SELL / SWAP buttons should launch a popup containing the component seen in 'Group 2969.png'. The token preselection must be handled automatically by populating the respective creator’s token data.
+• Menu bar is persistent and located at the bottom of the screen, as specified in the global design system.
+
+
+
+
+Market Page
+  
+
+
+
+  
+
+
+
+  
+
+
+
+Market Page (Frontend Development Brief)
+Overview
+This document provides a detailed front-end implementation brief for the Market Page of the Momento app. It integrates the UI/UX behavior and design guidelines from Figma, ensuring precision for Cursor to execute development efficiently.
+Navigation & Structure
+• The page begins with a search bar for users to locate specific tokens. It features an input field with a magnifying glass icon to the left.
+• Below the search bar are two tickers (TRENDING / CREATORS TO WATCH), auto-scrolling from right to left.
+• The selection menu includes tabs like TRENDING, 24H GAINERS, and TOP CREATORS.
+ - Active tabs are highlighted with an outline and bolded text.
+• Below that is a scrollable list of the top 10 tokens under the chosen tab.
+• All creator tokens are listed under 'CREATOR TOKENS', and this list scrolls indefinitely.
+Token Display Card Structure
+Each token card includes:
+• A favorite icon (star) — toggles active/inactive on click.
+• Creator’s profile image — outlined in green (gain) or red (loss) for 24HR performance.
+• Token name, 24HR change %, and price — colored green or red.
+• 'BUY' button on the far right — opens the BUY modal directly for this token.
+• Dropdown arrow — when clicked, expands to reveal:
+  - 1H change, 7D change, 24H Volume, and Market Cap.
+  - These values are also color-coded (green/red).
+Interactive Behavior & Visual Styling
+• BUY button opens the token-specific version of the buy component (no token selector required).
+• Dropdown animation for each row is a smooth slide-down.
+• Component paddings, hover states, and click effects should match the existing component styles.
+• Scrollable areas (full token list) must retain performance on low-resource devices.
+• Text elements should follow styling from Figma: font, size, and weight for token rows.
+Development References
+Figma Reference: https://www.figma.com/design/dJ3cTKgz1VIbkUKLdDirLu/Middle-Men-Misc?node-id=4730-5715&m=dev
+
+
+Swap Page
+  
+
+Swap Page
+Overview
+This document outlines the frontend development requirements for the Swap Page of the Momento app. It is written specifically for implementation within Cursor, referencing the UI specifications from the linked Figma file and screenshots provided.
+Figma Reference
+https://www.figma.com/design/dJ3cTKgz1VIbkUKLdDirLu/Middle-Men-Misc?node-id=4740-5951&m=dev&t=EkdNcjjXEXBjQpu5-1
+1. Stories Section
+
+- Component is reused from homepage.
+- Horizontal scroll of user stories.
+- Centered story is larger than side ones (1.5x size difference).
+- Each story has a profile image, creator handle, and 24hr token change below (green if positive, red if negative).
+- Tap-to-play with swipe left/right to navigate.
+2. Tickers
+
+- Use existing ticker component from homepage.
+- “TRENDING” and “CREATORS TO WATCH” tickers scroll horizontally from right to left.
+- Content dynamically pulls from the Market Page backend filters.
+3. Swap Interface
+
+- Includes a two-part section: SELL and BUY.
+- SELL section shows user’s balance in fiat ($) or token (expandable).
+- BUY section opens a searchable dropdown or input field to find/select creator tokens.
+- Gradient background: linear gradient #000000 to #444343.
+- Rounded corners: border-radius: 16px.
+- The BUY/SELL component must follow previous modal component specs but with editable token input.
+4. Trending Creators Section
+
+- Three image-wide horizontal gallery of trending creators (pulled from Explore page).
+- Each item is a square with responsive layout.
+- Tapping leads to Creator Profile.
+5. Bottom Navigation Menu
+
+- Consistent with all other pages.
+- Icons from left to right: Home, Explore, Swap (highlighted), Market.
+- Background color: #000000. Icon color: #FFFFFF.
+
+
+
+
+
+
+
+
+User Flow: Sign-up, Wallet Integration, Trading, On/Off Ramp
+
+
+1. Sign-Up & Wallet Creation
+* Users onboard through one of three options:
+
+   * Apple ID
+
+   * Google Account
+
+   * Email + Password (with optional custom username setup)
+
+      * Upon sign-up, a Solana-compatible wallet is automatically and seamlessly generated using Web3Auth or Privy. This wallet is fully abstracted, the user does not interact with seed phrases or keys.
+
+      * This wallet is where all crypto assets, including USDC and creator tokens, will be held. It is created and managed under-the-hood, but owned by the user.
+
+
+
+2. Fiat On-Ramp: Adding Funds
+         * Users are prompted to add funds to their Momento wallet.
+
+         * Integration with MoonPay enables a fiat-to-crypto ramp via:
+
+            * Credit Card
+
+            * Debit Card
+
+            * Apple Pay
+
+               * The user selects their funding amount (e.g., $50 USD).
+
+               * MoonPay converts fiat into USDC on Solana and deposits it directly into the user’s abstracted wallet.
+
+               * At no point does Momento custody funds; it simply interfaces with the wallet and MoonPay infrastructure.
+
+
+
+3. App Interaction & Discovery
+                  * Once funded, users are dropped into the core app interface, designed to blend the vibe of social media (e.g., Instagram, TikTok) with the functionality of a trading platform.
+
+                  * Key pages and features include:
+
+                     * Home Feed with rotating tickers and creator stories
+
+                     * Explore Page showcasing trending creators and tokens
+
+                     * For You Feed personalized based on your investment behavior and interests
+
+                     * Creator Profiles with bios, social links, token stats, and access to exclusive perks (e.g., merch discounts, subscriber-only content)
+
+                     * Investor Profiles that display portfolio performance, creator holdings, and follow activity
+
+
+
+4. Buy/Sell Flow (Creator Token Trading)
+                        * This is the core native functionality developed by Momento.
+
+                        * Users access a Swap Tab, which acts as a front-end for trading.
+
+                        * Under the hood:
+
+                           * Momento forks Raydium, a permissionless AMM on Solana.
+
+                           * All creator tokens are paired with USDC and traded via LPs on our native DEX.
+
+                           * Trades are executed on-chain and are publicly viewable via Solscan.io.
+
+                              * Users simply select:
+
+                                 * The creator token
+
+                                 * The amount to buy or sell
+
+                                    * The app handles all price calculations, slippage protection, and gas fees transparently.
+
+
+
+5. Portfolio Management & Social Layer
+                                       * Users can monitor their performance via the Portfolio Tab:
+
+                                          * Holdings of creator tokens
+
+                                          * Real-time value in USDC
+
+                                          * Buy/sell history and ROI
+
+
+                                             * The app features creator “stories” (à la Instagram), allowing creators to post updates, build hype, and keep investors engaged, reinforcing both social and financial alignment.
+
+
+
+6. Cash Out & Fiat Off-Ramp
+                                                * When ready to convert crypto back to fiat:
+
+                                                   * Users sell their creator tokens into USDC via the swap tab.
+
+                                                   * From their account settings, they initiate a withdrawal.
+
+                                                      * The user:
+
+                                                         * Selects withdrawal amount (USDC)
+
+                                                         * Selects destination (bank account, debit, etc.)
+
+                                                            * Integration with MoonPay (or alternate provider) handles the crypto-to-fiat conversion and bank payout.
+
+                                                            * Funds are delivered to the user via their selected method. (Withdrawal time subject to provider, typically 1–3 business days.)
+
+⚠️ Important Restriction:
+Users must first convert creator tokens into USDC before initiating a fiat cash-out. Direct cash-outs from creator tokens are not supported to prevent fragmented off-chain liquidity.
+
+
+✅ Security, Compliance, and Control
+                                                               * KYC & AML checks are handled through Persona (or a similar platform) for creator verification.
+
+                                                               * Only KYC’d creators can launch tokens, ensuring trust and reducing risk of fraud or anonymous rug pulls.
+
+                                                               * Platform controls LPs to prevent external DEX fragmentation, protecting both users and revenue share integrity.
+
+                                                               * Optionally, token transfers can be disabled outside of Momento wallets, ensuring on-platform trading exclusivity and full control over the liquidity environment.

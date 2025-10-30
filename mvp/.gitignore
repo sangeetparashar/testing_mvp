@@ -1,0 +1,18 @@
+# Git ignore for Momento MVP
+.DS_Store
+node_modules/
+**/node_modules/
+logs/
+**/*.log
+mobile/builds/
+mobile/web-build/
+infrastructure/.terraform/
+**/.terraform/
+trading-engine/target/
+mobile/ios/Pods/
+momento-cloudshell-db-init.zip
+
+# Environment files
+.env
+**/.env
+*.env
